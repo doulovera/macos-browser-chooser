@@ -44,6 +44,25 @@ final class AppModel: ObservableObject {
         finishActiveRequest()
     }
 
+    func copyActiveURL() {
+        guard let request = activeRequest else {
+            Diagnostics.shared.warning("Ignored copy action because there is no active request")
+            return
+        }
+
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+
+        guard pasteboard.setString(request.url.absoluteString, forType: .string) else {
+            Diagnostics.shared.error("Could not copy URL to the clipboard")
+            errorMessage = "Could not copy the link to the clipboard."
+            return
+        }
+
+        Diagnostics.shared.info("Copied \(Diagnostics.shared.describe(request.url)) to the clipboard")
+        finishActiveRequest()
+    }
+
     func choose(_ browser: BrowserApp) {
         guard let request = activeRequest else {
             Diagnostics.shared.warning("Ignored browser selection because there is no active request")

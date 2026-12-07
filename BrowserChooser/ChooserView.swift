@@ -165,6 +165,10 @@ struct ChooserView: View {
             .keyboardShortcut(.escape, modifiers: [])
 
             if !appModel.isManagingBrowsers {
+                Button("Copy Link") {
+                    appModel.copyActiveURL()
+                }
+
                 Button("Open") {
                     appModel.chooseSelectedBrowser()
                 }

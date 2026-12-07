@@ -2,10 +2,14 @@ import AppKit
 import SwiftUI
 
 @MainActor
-final class ChooserWindow {
+final class ChooserWindow: NSObject, NSWindowDelegate {
     private let window: NSWindow
+    private let onUserClose: () -> Void
 
-    init(appModel: AppModel) {
+    var isVisible: Bool { window.isVisible }
+
+    init(appModel: AppModel, onUserClose: @escaping () -> Void) {
+        self.onUserClose = onUserClose
         let contentView = ChooserView(appModel: appModel)
         window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 620, height: 410),
@@ -13,6 +17,7 @@ final class ChooserWindow {
             backing: .buffered,
             defer: false
         )
+        super.init()
 
         window.title = "Choose Browser"
         window.minSize = NSSize(width: 560, height: 352)
@@ -22,6 +27,7 @@ final class ChooserWindow {
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.center()
         window.contentView = NSHostingView(rootView: contentView)
+        window.delegate = self
     }
 
     func show() {
@@ -35,6 +41,12 @@ final class ChooserWindow {
 
     func close() {
         window.close()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        Task { @MainActor [onUserClose] in
+            onUserClose()
+        }
     }
 
     private func centerOnActiveScreen() {

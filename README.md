@@ -62,6 +62,8 @@ Controls:
 - Use Up and Down arrows to change the selected browser.
 - Press Return to open the selected browser.
 - Press Escape or Cancel to dismiss the current URL request.
+- Closing the chooser with the title-bar close button also cancels the current request.
+- Click Copy Link to copy the full URL and close the request without opening a browser.
 - Click Manage to show, hide, reorder, or refresh browsers.
 
 ## ⚙️ Manage Browsers

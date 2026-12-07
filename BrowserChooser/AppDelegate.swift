@@ -53,6 +53,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         Diagnostics.shared.info("Received URL event for \(Diagnostics.shared.describe(url))")
         appModel.enqueue(url)
+
+        if appModel.activeRequest != nil, chooserWindow?.isVisible != true {
+            Diagnostics.shared.warning("Active request has no visible chooser; restoring window")
+            showChooserIfNeeded()
+        }
     }
 
     private func showChooserIfNeeded() {
@@ -65,10 +70,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if chooserWindow == nil {
             Diagnostics.shared.info("Creating chooser window")
-            chooserWindow = ChooserWindow(appModel: appModel)
+            chooserWindow = ChooserWindow(appModel: appModel) { [weak self] in
+                self?.chooserDidClose()
+            }
         }
 
         Diagnostics.shared.info("Presenting chooser window")
         chooserWindow?.show()
+    }
+
+    private func chooserDidClose() {
+        guard chooserWindow != nil else {
+            return
+        }
+
+        Diagnostics.shared.info("Chooser closed from the title bar; cancelling active request")
+        chooserWindow = nil
+        appModel.cancelActiveRequest()
     }
 }
