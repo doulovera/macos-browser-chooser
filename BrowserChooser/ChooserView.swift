@@ -24,7 +24,7 @@ struct ChooserView: View {
             footer
         }
         .padding(20)
-        .frame(minWidth: 560, minHeight: 432)
+        .frame(minWidth: 560, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onMoveCommand(perform: handleMoveCommand)
         .onExitCommand(perform: appModel.cancelActiveRequest)
     }
@@ -113,7 +113,7 @@ struct ChooserView: View {
                 }
                 .onMove(perform: appModel.moveBrowsers)
             }
-            .frame(minHeight: 320, maxHeight: .infinity)
+            .frame(maxHeight: .infinity)
 
             HStack {
                 Button("Refresh Browsers") {
